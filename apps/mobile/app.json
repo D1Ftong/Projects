@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Nodum",
+    "slug": "nodum-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0b1220"
+    },
+    "plugins": ["expo-notifications"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nodum.messenger.mobile"
+    },
+    "android": {
+      "package": "com.nodum.messenger.mobile"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# Шаблон: раскомментируйте и задайте секреты BrowserStack для прогона на реальных устройствах.
+# В репозитории: Settings → Secrets → BROWSERSTACK_USERNAME, BROWSERSTACK_ACCESS_KEY
+#
+# name: BrowserStack smoke
+# on:
+#   workflow_dispatch:
+# jobs:
+#   test:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - run: npm ci && npm run build -w @messenger/web
+#       # Пример: browserstack/github-actions или свой скрипт с Appium/WebDriver
+#       - env:
+#           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+#           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+#         run: echo "Подключите официальный action BrowserStack или локальный npm-пакет"
+
+name: BrowserStack (заглушка)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Подсказка
+        run: |
+          echo "Добавьте секреты BrowserStack и замените этот workflow на реальный прогон."
+          echo "См. комментарии в .github/workflows/browserstack-placeholder.yml"

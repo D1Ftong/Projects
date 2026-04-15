@@ -1,0 +1,29 @@
+{
+  "name": "@messenger/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "build": "tsc -p tsconfig.json --noEmit",
+    "build:android:apk": "npx eas build -p android --profile preview",
+    "build:ios": "npx eas build -p ios --profile preview"
+  },
+  "dependencies": {
+    "@messenger/client-core": "*",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "expo": "^53.0.0",
+    "expo-device": "~7.1.4",
+    "expo-image-picker": "~16.1.4",
+    "expo-notifications": "~0.31.4",
+    "expo-status-bar": "~2.2.3",
+    "react": "19.0.0",
+    "react-native": "0.79.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "typescript": "^6.0.2"
+  }
+}

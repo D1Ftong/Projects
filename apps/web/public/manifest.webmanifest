@@ -1,0 +1,19 @@
+{
+  "name": "Nodum",
+  "short_name": "Nodum",
+  "description": "Мессенджер Nodum",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#1a2332",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

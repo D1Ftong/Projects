@@ -1,0 +1,25 @@
+{
+  "name": "@messenger/client-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "peerDependencies": {
+    "@messenger/shared": "*"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2",
+    "vitest": "^3.0.5"
+  }
+}

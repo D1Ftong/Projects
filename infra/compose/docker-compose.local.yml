@@ -1,0 +1,41 @@
+services:
+  api:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm i && npm run dev:api"
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      API_HOST: "0.0.0.0"
+    volumes:
+      - ../../:/app
+    env_file:
+      - ../env/.env.local.example
+
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm i && npm run dev:web"
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      VITE_DEV_HOST: "0.0.0.0"
+    volumes:
+      - ../../:/app
+    env_file:
+      - ../env/.env.local.example
+    depends_on:
+      - api
+
+  # Опционально; не слушает хост, пока не нужен
+  # gateway:
+  #   ...
+
+  worker:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm i && npm run dev:worker"
+    volumes:
+      - ../../:/app
+    env_file:
+      - ../env/.env.local.example

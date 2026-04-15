@@ -1,0 +1,51 @@
+workflows:
+  nodum_mobile_android_apk:
+    name: Nodum Mobile Android APK
+    environment:
+      vars:
+        APP_DIR: apps/mobile
+      node: 20
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+      - name: Build mobile typecheck
+        script: |
+          cd "$APP_DIR"
+          npm run build
+      - name: Build Android APK (EAS local)
+        script: |
+          cd "$APP_DIR"
+          npx eas build --platform android --profile preview --local --non-interactive
+    artifacts:
+      - apps/mobile/*.apk
+      - apps/mobile/build/**/*.apk
+
+  nodum_mobile_ios_testflight:
+    name: Nodum Mobile iOS TestFlight
+    environment:
+      vars:
+        APP_DIR: apps/mobile
+      node: 20
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.nodum.messenger.mobile
+    integrations:
+      app_store_connect: codemagic_app_store
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+      - name: Build mobile typecheck
+        script: |
+          cd "$APP_DIR"
+          npm run build
+      - name: Build iOS archive with EAS
+        script: |
+          cd "$APP_DIR"
+          npx eas build --platform ios --profile preview --non-interactive
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

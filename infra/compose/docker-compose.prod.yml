@@ -1,0 +1,60 @@
+# Прод: пересоберите образы после изменений API (маршруты друзьев и т.д.):
+#   docker compose -f infra/compose/docker-compose.prod.yml build --no-cache api web
+#   docker compose -f infra/compose/docker-compose.prod.yml up -d
+#
+# Проверка, что до Node доходит актуальный API (не 404 от nginx):
+#   curl -sS https://ВАШ_ДОМЕН/api/v1/meta
+#   Ожидается JSON: {"ok":true,"friends":true,"wsPath":"/api/v1/ws"}
+#
+# Прод-переменные: скопируйте infra/env/.env.prod.example → infra/env/.env.prod,
+# заполните API_JWT_SECRET и SMTP_*, при необходимости поправьте путь в env_file ниже.
+# Не задавайте EMAIL_SKIP_NEW_USER_VERIFICATION — тогда подтверждение только по коду из письма.
+#
+# Данные SQLite: смонтируйте том в API_DATA_DIR (см. volumes ниже).
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    image: messenger-api:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      API_HOST: "0.0.0.0"
+    env_file:
+      - ../env/.env.prod
+    volumes:
+      # Раскомментируйте и задайте путь на хосте для сохранения БД между перезапусками:
+      # - /var/lib/nodum-api:/data
+    # environment:
+    #   API_DATA_DIR: /data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_ORIGIN: ""
+    image: messenger-web:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    environment:
+      WEB_HOST: "0.0.0.0"
+    env_file:
+      - ../env/.env.prod
+    depends_on:
+      - api
+
+  worker:
+    image: messenger-worker:latest
+    restart: unless-stopped
+    env_file:
+      - ../env/.env.prod

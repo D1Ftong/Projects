@@ -1,0 +1,73 @@
+# Мобильный Lighthouse на собранном статическом preview (без BrowserStack).
+name: Mobile Lighthouse
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "packages/client-core/**"
+      - "packages/shared/**"
+      - ".github/workflows/mobile-lighthouse.yml"
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build web
+        run: npm run build -w @messenger/web
+
+      - name: Resolve Chrome for Lighthouse
+        run: |
+          for c in /usr/bin/google-chrome /usr/bin/google-chrome-stable; do
+            if [[ -x "$c" ]]; then echo "CHROME_PATH=$c" >> "$GITHUB_ENV"; exit 0; fi
+          done
+          echo "Chrome not found on runner" >&2
+          exit 1
+
+      # Preview и Lighthouse в одном шаге: иначе CI убивает preview между шагами.
+      - name: Lighthouse mobile (preview + run)
+        run: |
+          set -euo pipefail
+          npm run preview -w @messenger/web -- --host 127.0.0.1 --port 4173 --strictPort &
+          PREVIEW_PID=$!
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:4173/; then
+              break
+            fi
+            if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
+              echo "preview process died" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          if ! curl -sf -o /dev/null http://127.0.0.1:4173/; then
+            echo "preview not ready" >&2
+            exit 1
+          fi
+          npx --yes lighthouse@11.4.0 http://127.0.0.1:4173/ \
+            --form-factor=mobile \
+            --only-categories=performance,accessibility,best-practices \
+            --output=json \
+            --output-path=./lighthouse-report.json \
+            --chrome-flags="--headless=new --no-sandbox --disable-gpu" \
+            --quiet
+          kill "$PREVIEW_PID" 2>/dev/null || true
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile-json
+          path: lighthouse-report.json

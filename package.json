@@ -1,0 +1,23 @@
+{
+  "name": "messenger",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "verify:auth": "node scripts/verify-auth-email-contract.mjs",
+    "api:data:clear": "npm run data:clear -w @messenger/api",
+    "docker:build:prod": "docker compose -f infra/compose/docker-compose.prod.yml build api web",
+    "verify:api:meta": "bash scripts/verify-api-friends.sh",
+    "ios:prepare": "npm run ios:prepare -w @messenger/web",
+    "ios:open": "npm run cap:open:ios -w @messenger/web",
+    "mobile:dev": "npm run dev -w @messenger/mobile",
+    "mobile:android": "npm run android -w @messenger/mobile",
+    "mobile:ios": "npm run ios -w @messenger/mobile"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
